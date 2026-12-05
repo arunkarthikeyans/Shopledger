@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger ticket fixes: before and after</title>
+  <desc id="desc">A before-and-after infographic showing invoice GST mismatches, order history and Khata settlement bugs, and inventory stock bugs before the fixes and their corrected behavior after the fixes.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#334155"/>
+    </marker>
+    <style>
+      .title{font:700 28px Arial,sans-serif;fill:#0f172a}
+      .subtitle{font:14px Arial,sans-serif;fill:#475569}
+      .ticket{font:700 18px Arial,sans-serif;fill:#0f172a}
+      .label{font:700 14px Arial,sans-serif;fill:#0f172a}
+      .body{font:13px Arial,sans-serif;fill:#334155}
+      .small{font:12px Arial,sans-serif;fill:#475569}
+      .metric{font:700 16px Arial,sans-serif;fill:#0f172a}
+      .before{fill:#fff1f2;stroke:#e11d48;stroke-width:2;rx:12}
+      .after{fill:#ecfdf5;stroke:#059669;stroke-width:2;rx:12}
+      .neutral{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5;rx:10}
+      .line{stroke:#cbd5e1;stroke-width:1}
+      .flow{fill:none;stroke:#334155;stroke-width:2;marker-end:url(#arrow)}
+      .bad{fill:#be123c}
+      .good{fill:#047857}
+      .code{font:12px ui-monospace,Consolas,monospace;fill:#334155}
+    </style>
+  </defs>
+
+  <rect width="1400" height="980" fill="#ffffff"/>
+  <rect x="0" y="0" width="1400" height="92" fill="#f1f5f9"/>
+  <text x="54" y="42" class="title">ShopLedger — from legacy mismatch to verified fix</text>
+  <text x="54" y="68" class="subtitle">Three tickets characterized first, fixed in focused modules, and verified with 18 passing in-memory tests.</text>
+
+  <rect x="1110" y="25" width="230" height="45" class="neutral"/>
+  <rect x="1128" y="39" width="16" height="16" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="1154" y="52" class="small">Before / defect</text>
+  <rect x="1230" y="39" width="16" height="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="1256" y="52" class="small">After / verified</text>
+
+  <!-- Ticket 1 -->
+  <rect x="40" y="122" width="1320" height="230" class="neutral"/>
+  <text x="66" y="153" class="ticket">1 · Invoice total and GST breakdown</text>
+  <text x="66" y="177" class="small">Checkout and printable invoice used different calculation paths.</text>
+
+  <rect x="66" y="197" width="500" height="126" class="before"/>
+  <text x="88" y="224" class="label bad">BEFORE — invoice.js duplicated pricing</text>
+  <text x="88" y="247" class="body">HSN lines without gstRate → default 18% GST</text>
+  <text x="88" y="268" class="body">SAVE10 discount calculated on subtotal + tax</text>
+  <text x="88" y="289" class="body">Coupon cap ignored for ₹2,240 order</text>
+  <text x="88" y="313" class="metric bad">#1001: checkout ₹676.90 → invoice ₹719.80</text>
+
+  <path d="M590 260H770" class="flow"/>
+  <text x="680" y="247" text-anchor="middle" class="small">shared totals</text>
+  <text x="680" y="285" text-anchor="middle" class="code">pricing.computeTotals()</text>
+
+  <rect x="794" y="197" width="540" height="126" class="after"/>
+  <text x="816" y="224" class="label good">AFTER — canonical checkout totals reused</text>
+  <text x="816" y="247" class="body">HSN GST slab resolved per line before tax</text>
+  <text x="816" y="268" class="body">Discount and cap match checkout exactly</text>
+  <text x="816" y="289" class="body">Subtotal, GST, CGST/SGST, and total agree</text>
+  <text x="816" y="313" class="metric good">#1001: checkout = invoice ₹676.90</text>
+
+  <!-- Ticket 2 -->
+  <rect x="40" y="375" width="1320" height="230" class="neutral"/>
+  <text x="66" y="406" class="ticket">2 · Order history dates and Khata settlements</text>
+  <text x="66" y="430" class="small">Display-format dates and JSON string amounts were treated as arithmetic values.</text>
+
+  <rect x="66" y="450" width="500" height="126" class="before"/>
+  <text x="88" y="477" class="label bad">BEFORE — string comparison and concatenation</text>
+  <text x="88" y="500" class="body">DD/MM/YYYY lexical sort: 30/01 before 15/03</text>
+  <text x="88" y="521" class="body">YYYY-MM-DD filters compared against DD/MM strings</text>
+  <text x="88" y="542" class="body">"500" + 1200 → "1200500" totalSettled</text>
+  <text x="88" y="566" class="metric bad">Meera balance: -₹1,198,067.99</text>
+
+  <path d="M590 513H770" class="flow"/>
+  <text x="680" y="500" text-anchor="middle" class="small">real date key</text>
+  <text x="680" y="538" text-anchor="middle" class="code">Number(amount)</text>
+
+  <rect x="794" y="450" width="540" height="126" class="after"/>
+  <text x="816" y="477" class="label good">AFTER — chronological filters and numeric ledger</text>
+  <text x="816" y="500" class="body">ISO comparison key sorts newest dates first</text>
+  <text x="816" y="521" class="body">From/to picker dates filter inclusively</text>
+  <text x="816" y="542" class="body">Valid strings normalize; invalid amounts reject</text>
+  <text x="816" y="566" class="metric good">Meera balance: ₹732.01</text>
+
+  <!-- Ticket 3 -->
+  <rect x="40" y="628" width="1320" height="230" class="neutral"/>
+  <text x="66" y="659" class="ticket">3 · Last sellable unit and cancellation stock</text>
+  <text x="66" y="683" class="small">The stock boundary rejected the last unit, and cancellation did not return committed stock.</text>
+
+  <rect x="66" y="703" width="500" height="126" class="before"/>
+  <text x="88" y="730" class="label bad">BEFORE — boundary and identifier mismatch</text>
+  <text x="88" y="753" class="body">qty >= sellable rejected qty 1 when sellable = 1</text>
+  <text x="88" y="774" class="body">release looked for productId, order lines stored id</text>
+  <text x="88" y="795" class="body">release changed reserved, not physical stock</text>
+  <text x="88" y="819" class="metric bad">Order: 409 · Cancel: stock stayed unchanged</text>
+
+  <path d="M590 766H770" class="flow"/>
+  <text x="680" y="753" text-anchor="middle" class="small">exact boundary</text>
+  <text x="680" y="791" text-anchor="middle" class="code">id → stock += qty</text>
+
+  <rect x="794" y="703" width="540" height="126" class="after"/>
+  <text x="816" y="730" class="label good">AFTER — exact quantity and idempotent restore</text>
+  <text x="816" y="753" class="body">qty &gt; sellable rejects; exact sellable qty succeeds</text>
+  <text x="816" y="774" class="body">Cancellation finds the stored line id</text>
+  <text x="816" y="795" class="body">Committed stock returns once; repeat cancel is blocked</text>
+  <text x="816" y="819" class="metric good">Order: 201 · stock 0 → cancel → stock 1</text>
+
+  <!-- Verification footer -->
+  <rect x="40" y="885" width="1320" height="65" fill="#0f172a" rx="10"/>
+  <text x="66" y="913" font-family="Arial,sans-serif" font-size="15px" font-weight="700" fill="#ffffff">Verification gate</text>
+  <text x="250" y="913" font-family="ui-monospace,Consolas,monospace" font-size="14px" fill="#dbeafe">npm test  →  18 tests  ·  18 pass  ·  0 fail</text>
+  <text x="66" y="936" font-family="Arial,sans-serif" font-size="12px" fill="#cbd5e1">Original data/db.json and package-lock.json SHA-256 checksums unchanged; temporary verification servers stopped.</text>
+</svg>
