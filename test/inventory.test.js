@@ -104,3 +104,16 @@ test('exact sellable quantity is allowed and cancellation restores stock exactly
   assert.strictEqual(orders.cancel(db, 9002, 'repeat cancellation').ok, false);
   assert.deepStrictEqual({ stock: products[0].stock, reserved: products[0].reserved }, { stock: 1, reserved: 0 });
 });
+
+test('duplicate product lines are counted together for stock checks', () => {
+  const products = [product(2, 0)];
+
+  assert.strictEqual(
+    inventory.check(products, [routeLine(1), routeLine(1)]).ok,
+    true
+  );
+  assert.strictEqual(
+    inventory.check(products, [routeLine(1), routeLine(2)]).ok,
+    false
+  );
+});

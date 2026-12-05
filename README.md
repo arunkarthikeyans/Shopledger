@@ -101,7 +101,7 @@ Orders may consume exactly the remaining sellable quantity but cannot oversell. 
 - The application reads and writes the complete JSON file synchronously.
 - Tests must use in-memory fixtures or isolated copies.
 - Do not commit credentials or replace the configured admin key with a real secret.
-- The current `npm test` script is a placeholder; use `node --test` directly.
+- `npm test` runs the complete built-in Node test suite.
 
 ## Documentation
 
